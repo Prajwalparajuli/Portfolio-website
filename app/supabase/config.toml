@@ -372,33 +372,6 @@ inspector_port = 8083
 # The Deno major version to use.
 deno_version = 2
 
-[functions.jobs-sync-scheduler]
-verify_jwt = false
-
-[functions.notifications-dispatch]
-verify_jwt = false
-
-[functions.packet-share-resolve]
-verify_jwt = false
-
-[functions.job-search]
-verify_jwt = false
-
-[functions.job-url-intake]
-verify_jwt = false
-
-[functions.jobs-match]
-verify_jwt = false
-
-[functions.watchlist-discover]
-verify_jwt = false
-
-[functions.resume-ai]
-verify_jwt = false
-
-[functions.interview-prep-generate]
-verify_jwt = false
-
 [functions.project-describe]
 verify_jwt = false
 

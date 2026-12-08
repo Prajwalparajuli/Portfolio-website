@@ -6,19 +6,14 @@ import { ProjectPage } from './app/pages/ProjectPage'
 import { AllProjectsPage } from './app/pages/AllProjectsPage'
 import { ResumePage } from './app/pages/ResumePage'
 import { NowPage } from './app/pages/NowPage'
-import { RecruiterPacketPage } from './app/pages/RecruiterPacketPage'
 import { AuthProvider } from './components/auth/AuthProvider'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { getAdminPath } from './lib/adminConfig'
 import {
   AdminProjectFormRoute,
   AdminProjectsRoute,
-  AdminQuickTailorRoute,
-  AdminResumeEditorRoute,
-  AdminResumePrintViewRoute,
   AdminSettingsRoute,
   AdminSkillsRoute,
-  AdminTrackerRoute,
 } from './app/admin/routes'
 import './App.css'
 
@@ -36,21 +31,17 @@ function App() {
             <Route path="projects/:slug" element={<ProjectPage />} />
             <Route path="resume" element={<ResumePage />} />
             <Route path="now" element={<NowPage />} />
-            <Route path="packet/:token" element={<RecruiterPacketPage />} />
           </Route>
 
           {/* Admin Routes */}
-          <Route path={`${adminBase}/resume/print`} element={<AdminResumePrintViewRoute />} />
           <Route path={adminBase} element={<AdminLayout />}>
-            <Route index element={<Navigate to="resume" replace />} />
-            <Route path="resume" element={<AdminResumeEditorRoute />} />
-            <Route path="tailor" element={<AdminQuickTailorRoute />} />
-            <Route path="tracker" element={<AdminTrackerRoute />} />
+            <Route index element={<Navigate to="projects" replace />} />
             <Route path="projects" element={<AdminProjectsRoute />} />
             <Route path="projects/new" element={<AdminProjectFormRoute />} />
             <Route path="projects/:id/edit" element={<AdminProjectFormRoute />} />
             <Route path="skills" element={<AdminSkillsRoute />} />
             <Route path="settings" element={<AdminSettingsRoute />} />
+            <Route path="*" element={<Navigate to="projects" replace />} />
           </Route>
         </Routes>
       </AuthProvider>

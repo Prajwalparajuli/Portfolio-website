@@ -1,12 +1,9 @@
 import { useAuth } from '@/components/auth/AuthProvider'
 import { Button } from '@/components/ui/button'
 import {
-  ClipboardList,
   ExternalLink,
-  FileText,
   FolderKanban,
   LogOut,
-  Scissors,
   Settings,
   Tags,
 } from 'lucide-react'
@@ -17,13 +14,10 @@ import { getAdminPath } from '@/lib/adminConfig'
 type NavItem = {
   href: string
   label: string
-  icon: typeof FileText
+  icon: typeof FolderKanban
 }
 
 const navItems: NavItem[] = [
-  { href: getAdminPath('resume'), label: 'Resume', icon: FileText },
-  { href: getAdminPath('tailor'), label: 'Quick Tailor', icon: Scissors },
-  { href: getAdminPath('tracker'), label: 'Tracker', icon: ClipboardList },
   { href: getAdminPath('projects'), label: 'Projects', icon: FolderKanban },
   { href: getAdminPath('skills'), label: 'Skills', icon: Tags },
   { href: getAdminPath('settings'), label: 'Settings', icon: Settings },
@@ -36,9 +30,9 @@ export function AdminSidebar() {
   return (
     <aside className="flex w-60 flex-col border-r border-border/50 bg-background/95 backdrop-blur">
       <div className="border-b border-border/50 px-4 py-4">
-        <p className="text-lg font-semibold text-foreground">Career Cockpit</p>
+        <p className="text-lg font-semibold text-foreground">Portfolio Admin</p>
         <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-          Resume &amp; Portfolio
+          Projects, Skills &amp; Settings
         </p>
         <p className="mt-2 truncate text-xs text-muted-foreground">
           {user?.email ?? 'Local dev bypass'}

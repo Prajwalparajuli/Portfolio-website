@@ -698,7 +698,7 @@ export function AdminProjectForm() {
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Tags are also synced into the Skills table on save, so imported projects can strengthen resume and matching data.
+                Tags are also synced into the Skills table on save.
               </p>
               <div className="flex gap-2">
                 <Input

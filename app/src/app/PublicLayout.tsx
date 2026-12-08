@@ -27,16 +27,15 @@ const DEFAULT_SETTINGS: PortfolioSettings = {
 
 export function PublicLayout() {
   const [settings, setSettings] = useState<PortfolioSettings>(DEFAULT_SETTINGS)
-  const [reducedMotion, setReducedMotion] = useState(false)
+  const [isSettingsLoading, setIsSettingsLoading] = useState(true)
+  const [reducedMotion, setReducedMotion] = useState(() => prefersReducedMotion())
   const location = useLocation()
 
   useEffect(() => {
     getSettings()
       .then(setSettings)
       .catch(() => setSettings(DEFAULT_SETTINGS))
-    
-    // Check for reduced motion preference
-    setReducedMotion(prefersReducedMotion())
+      .finally(() => setIsSettingsLoading(false))
     
     // Listen for changes
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -91,7 +90,7 @@ export function PublicLayout() {
               tabIndex={-1}
               className="outline-none"
             >
-              <Outlet context={{ settings }} />
+              <Outlet context={{ settings, isSettingsLoading }} />
             </main>
           </motion.div>
         </AnimatePresence>

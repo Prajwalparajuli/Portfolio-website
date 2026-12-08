@@ -5,16 +5,15 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Loader2, FileText, Github, Linkedin, Twitter, Mail, Plus, Trash2, GraduationCap, Award, PenLine, User, Camera } from 'lucide-react'
-import { PortfolioSettings, EducationEntry } from '@/types'
-import { getSettings, updateSetting, syncCandidateProfileFromSettings, supabase } from '@/lib/supabase'
+import { Loader2, Upload, FileText, Github, Linkedin, Twitter, Mail, Plus, Trash2, User, Camera } from 'lucide-react'
+import { PortfolioSettings } from '@/types'
+import { getSettings, updateSetting, uploadResume, supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
-import { Link } from 'react-router-dom'
-import { getAdminPath } from '@/lib/adminConfig'
 
 export function AdminSettings() {
   const [settings, setSettings] = useState<PortfolioSettings | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isUploadingResume, setIsUploadingResume] = useState(false)
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string>('')
@@ -47,7 +46,6 @@ export function AdminSettings() {
           return updateSetting(key, typeof value === 'string' ? value : '')
         })
       await Promise.all(updates)
-      await syncCandidateProfileFromSettings(nextSettings)
       lastSavedSnapshotRef.current = JSON.stringify(nextSettings)
       setSaveMessage(announce ? 'Settings saved successfully!' : 'Autosaved')
       setTimeout(() => setSaveMessage(null), announce ? 3000 : 1800)
@@ -78,7 +76,51 @@ export function AdminSettings() {
     await persistSettings(settings, true)
   }
 
+  const handleResumeUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
 
+    if (file.type !== 'application/pdf') {
+      alert('Please upload a PDF file')
+      return
+    }
+
+    setIsUploadingResume(true)
+    try {
+      const url = await uploadResume(file)
+      if (url && settings) {
+        const updated = { ...settings, resume_url: url }
+        setSettings(updated)
+        lastSavedSnapshotRef.current = JSON.stringify(updated)
+        setSaveMessage('Resume uploaded successfully!')
+        setTimeout(() => setSaveMessage(null), 3000)
+      }
+    } catch (error) {
+      console.error('Error uploading resume:', error)
+      setSaveMessage('Error uploading resume. Please try again.')
+    } finally {
+      setIsUploadingResume(false)
+      e.target.value = ''
+    }
+  }, [settings])
+
+  const handleRemoveResume = useCallback(async () => {
+    if (!settings) return
+    setIsUploadingResume(true)
+    try {
+      await updateSetting('resume_url', '')
+      const updated = { ...settings, resume_url: '' }
+      setSettings(updated)
+      lastSavedSnapshotRef.current = JSON.stringify(updated)
+      setSaveMessage('Resume removed.')
+      setTimeout(() => setSaveMessage(null), 3000)
+    } catch (error) {
+      console.error('Error removing resume:', error)
+      setSaveMessage('Error removing resume. Please try again.')
+    } finally {
+      setIsUploadingResume(false)
+    }
+  }, [settings])
 
   const handlePhotoUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -119,6 +161,7 @@ export function AdminSettings() {
       setSaveMessage('Error uploading photo.')
     } finally {
       setIsUploadingPhoto(false)
+      e.target.value = ''
     }
   }, [settings])
 
@@ -365,27 +408,63 @@ export function AdminSettings() {
           </TabsContent>
 
           <TabsContent value="resume" className="space-y-6">
-            {/* Resume builder entry point */}
-            <Card className="glass border-white/20">
+            <Card className="glass">
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <PenLine className="h-5 w-5" />
-                  Resume Builder
-                </CardTitle>
+                <CardTitle className="text-lg">Resume PDF</CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  Build an ATS-friendly resume from your projects, skills, and education — with a live preview and one-click PDF export.
+                  Upload a PDF resume to display and offer for download on your public <code className="text-foreground/70">/resume</code> page.
                 </p>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <Link to={getAdminPath('resume')}>
-                  <Button className="gap-2">
-                    <PenLine className="h-4 w-4" />
-                    Open Resume Builder
-                  </Button>
-                </Link>
-                <p className="text-xs text-muted-foreground">
-                  Your public <code className="text-foreground/70">/resume</code> page renders directly from the Resume Builder. No separate PDF upload needed.
-                </p>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Upload Resume (PDF)</Label>
+                  <div className="flex flex-wrap items-center gap-4">
+                    {settings.resume_url && (
+                      <>
+                        <a
+                          href={settings.resume_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors text-sm"
+                        >
+                          <FileText className="h-4 w-4" />
+                          View Current Resume
+                        </a>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleRemoveResume}
+                          disabled={isUploadingResume}
+                          className="text-destructive hover:text-destructive gap-1.5"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Remove
+                        </Button>
+                      </>
+                    )}
+                    <label className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-lg border-2 border-dashed cursor-pointer transition-colors text-sm",
+                      "border-white/20 hover:border-white/40"
+                    )}>
+                      {isUploadingResume ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <>
+                          <Upload className="h-4 w-4" />
+                          {settings.resume_url ? 'Upload New Resume' : 'Upload Resume'}
+                        </>
+                      )}
+                      <input
+                        type="file"
+                        className="hidden"
+                        accept=".pdf,application/pdf"
+                        onChange={handleResumeUpload}
+                        disabled={isUploadingResume}
+                      />
+                    </label>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
