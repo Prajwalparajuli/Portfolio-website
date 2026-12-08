@@ -3,14 +3,15 @@ import { FileDown, Github, Linkedin, Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { PortfolioSettings } from '@/types'
+import { normalizeExternalUrl } from '@/lib/utils'
 
 interface ContactSectionProps {
   settings: PortfolioSettings
 }
 
 export function ContactSection({ settings }: ContactSectionProps) {
-  const linkedinUrl = settings.linkedin_url || 'https://www.linkedin.com/in/prajwal-parajuli'
-  const githubUrl = settings.github_url || 'https://github.com/Prajwalparajuli'
+  const linkedinUrl = normalizeExternalUrl(settings.linkedin_url) || 'https://www.linkedin.com/in/prajwal-parajuli'
+  const githubUrl = normalizeExternalUrl(settings.github_url) || 'https://github.com/Prajwalparajuli'
 
   return (
     <section id="contact" className="px-4 py-24 sm:px-6 lg:px-8">

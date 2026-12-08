@@ -5,6 +5,7 @@ import { ArrowLeft, Download, ExternalLink, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PortfolioSettings } from '@/types'
 import { Footer } from '@/components/public/Footer'
+import { normalizeExternalUrl } from '@/lib/utils'
 
 interface OutletContext {
   settings: PortfolioSettings
@@ -13,7 +14,7 @@ interface OutletContext {
 
 export function ResumePage() {
   const { settings, isSettingsLoading } = useOutletContext<OutletContext>()
-  const resumeUrl = settings.resume_url?.trim()
+  const resumeUrl = normalizeExternalUrl(settings.resume_url)
 
   useEffect(() => {
     document.title = `Resume | ${settings.site_title || 'Prajwal Parajuli'}`

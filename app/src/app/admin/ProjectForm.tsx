@@ -19,7 +19,7 @@ import {
   createSkill,
 } from '@/lib/supabase'
 import { getAdminPath } from '@/lib/adminConfig'
-import { cn, generateSlug } from '@/lib/utils'
+import { cn, generateSlug, normalizeExternalUrl } from '@/lib/utils'
 import { fetchProjectFromGitHubUrl, type GitHubImportSummary } from '@/lib/github'
 import { fetchProjectFromWebsiteUrl } from '@/lib/website-import'
 import { invokeAdminFunction } from '@/lib/functions'
@@ -166,7 +166,11 @@ export function AdminProjectForm() {
       setAutoSaveMessage('Autosaving…')
       const timeoutId = window.setTimeout(async () => {
         try {
-          await updateProject(id, formData)
+          await updateProject(id, {
+            ...formData,
+            github_url: formData.github_url ? normalizeExternalUrl(formData.github_url) : null,
+            demo_url: formData.demo_url ? normalizeExternalUrl(formData.demo_url) : null,
+          })
           lastSavedSnapshotRef.current = JSON.stringify(formData)
           setAutoSaveMessage('Saved')
           window.setTimeout(() => setAutoSaveMessage(null), 1500)
@@ -393,10 +397,16 @@ export function AdminProjectForm() {
 
       let savedProjectId = id ?? null
 
+      const normalizedFormData: ProjectFormState = {
+        ...formData,
+        github_url: formData.github_url ? normalizeExternalUrl(formData.github_url) : null,
+        demo_url: formData.demo_url ? normalizeExternalUrl(formData.demo_url) : null,
+      }
+
       if (isEditing && id) {
-        await updateProject(id, formData)
+        await updateProject(id, normalizedFormData)
       } else {
-        const created = await createProject(formData)
+        const created = await createProject(normalizedFormData)
         savedProjectId = created?.id ?? null
       }
 

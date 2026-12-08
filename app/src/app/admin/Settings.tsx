@@ -8,7 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Loader2, Upload, FileText, Github, Linkedin, Twitter, Mail, Plus, Trash2, User, Camera } from 'lucide-react'
 import { PortfolioSettings } from '@/types'
 import { getSettings, updateSetting, uploadResume, supabase } from '@/lib/supabase'
-import { cn } from '@/lib/utils'
+import { cn, normalizeExternalUrl } from '@/lib/utils'
+
+const URL_SETTING_KEYS = new Set(['github_url', 'linkedin_url', 'twitter_url', 'resume_url'])
 
 export function AdminSettings() {
   const [settings, setSettings] = useState<PortfolioSettings | null>(null)
@@ -42,8 +44,17 @@ export function AdminSettings() {
       const updates = Object.entries(nextSettings)
         .filter(([, value]) => value !== undefined) // skip undefined keys like photo_url before upload
         .map(([key, value]) => {
-          if (key === 'education') return updateSetting(key, JSON.stringify(Array.isArray(value) ? value : []))
-          return updateSetting(key, typeof value === 'string' ? value : '')
+          if (key === 'education') {
+            const entries = Array.isArray(value)
+              ? value.map((entry) => ({
+                  ...entry,
+                  url: entry.url ? normalizeExternalUrl(entry.url) : undefined,
+                }))
+              : []
+            return updateSetting(key, JSON.stringify(entries))
+          }
+          const strValue = typeof value === 'string' ? value : ''
+          return updateSetting(key, URL_SETTING_KEYS.has(key) ? normalizeExternalUrl(strValue) : strValue)
         })
       await Promise.all(updates)
       lastSavedSnapshotRef.current = JSON.stringify(nextSettings)
@@ -422,7 +433,7 @@ export function AdminSettings() {
                     {settings.resume_url && (
                       <>
                         <a
-                          href={settings.resume_url}
+                          href={normalizeExternalUrl(settings.resume_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors text-sm"

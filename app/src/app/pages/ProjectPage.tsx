@@ -103,5 +103,11 @@ export function ProjectPage() {
     return <Navigate to="/" />
   }
 
-  return <ProjectDetail project={project} contactEmail={settings.contact_email} />
+  return (
+    <ProjectDetail
+      project={project}
+      contactEmail={settings.contact_email}
+      linkedinUrl={settings.linkedin_url}
+    />
+  )
 }

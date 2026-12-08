@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Github, Linkedin, Mail } from 'lucide-react'
 import { PortfolioSettings } from '@/types'
+import { normalizeExternalUrl } from '@/lib/utils'
 
 interface FooterProps {
   settings: PortfolioSettings
@@ -10,8 +11,8 @@ export function Footer({ settings }: FooterProps) {
   const year = new Date().getFullYear()
   const links = [
     { url: `mailto:${settings.contact_email}`, icon: Mail, label: 'Email' },
-    { url: settings.linkedin_url || 'https://www.linkedin.com/in/prajwal-parajuli', icon: Linkedin, label: 'LinkedIn' },
-    { url: settings.github_url || 'https://github.com/Prajwalparajuli', icon: Github, label: 'GitHub' },
+    { url: normalizeExternalUrl(settings.linkedin_url) || 'https://www.linkedin.com/in/prajwal-parajuli', icon: Linkedin, label: 'LinkedIn' },
+    { url: normalizeExternalUrl(settings.github_url) || 'https://github.com/Prajwalparajuli', icon: Github, label: 'GitHub' },
   ].filter((s) => s.url)
 
   return (

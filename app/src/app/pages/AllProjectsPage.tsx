@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Footer } from '@/components/public/Footer'
 import { getProjects } from '@/lib/supabase'
 import { getProjectNarrative } from '@/lib/publicPortfolio'
+import { normalizeExternalUrl } from '@/lib/utils'
 import { PortfolioSettings, Project } from '@/types'
 
 interface OutletContext {
@@ -305,7 +306,7 @@ function AllProjectCard({ project, index }: { project: Project; index: number })
 
           {project.demo_url && (
             <Button asChild variant="outline" size="sm" className="rounded-full">
-              <a href={project.demo_url} target="_blank" rel="noreferrer">
+              <a href={normalizeExternalUrl(project.demo_url)} target="_blank" rel="noreferrer">
                 <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
                 Demo
               </a>
@@ -314,7 +315,7 @@ function AllProjectCard({ project, index }: { project: Project; index: number })
 
           {project.github_url && (
             <Button asChild variant="ghost" size="sm" className="rounded-full">
-              <a href={project.github_url} target="_blank" rel="noreferrer">
+              <a href={normalizeExternalUrl(project.github_url)} target="_blank" rel="noreferrer">
                 <Github className="mr-1.5 h-3.5 w-3.5" />
                 Code
               </a>

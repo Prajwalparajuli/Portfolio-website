@@ -2,6 +2,7 @@ import { Mail, FileDown, Linkedin, BriefcaseBusiness, Sparkles } from 'lucide-re
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { PortfolioSettings } from '@/types'
+import { normalizeExternalUrl } from '@/lib/utils'
 
 interface PublicHeaderProps {
   settings: PortfolioSettings
@@ -11,7 +12,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
   const location = useLocation()
   const isHome = location.pathname === '/'
   const workHref = isHome ? '#work' : '/#work'
-  const linkedinUrl = settings.linkedin_url || 'https://www.linkedin.com/in/prajwal-parajuli'
+  const linkedinUrl = normalizeExternalUrl(settings.linkedin_url) || 'https://www.linkedin.com/in/prajwal-parajuli'
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-background/75 backdrop-blur-xl">

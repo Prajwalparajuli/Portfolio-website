@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { PortfolioSettings } from '@/types'
 import { GraduationCap, Award, ExternalLink, Calendar } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, normalizeExternalUrl } from '@/lib/utils'
 
 interface EducationSectionProps {
   settings: PortfolioSettings
@@ -96,7 +96,7 @@ export function EducationSection({ settings }: EducationSectionProps) {
                     
                     {entry.url && (
                       <a 
-                        href={entry.url} 
+                        href={normalizeExternalUrl(entry.url)} 
                         target="_blank" 
                         rel="noopener noreferrer" 
                         className="inline-flex items-center gap-1.5 text-sm text-accent hover:text-accent/80 transition-colors group/link"

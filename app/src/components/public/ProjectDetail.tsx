@@ -28,11 +28,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Project, NarrativeMetric, NarrativeScreenshot, NarrativeCallout, NarrativePipelineStep } from '@/types'
 import { getProjectNarrative } from '@/lib/publicPortfolio'
+import { normalizeExternalUrl } from '@/lib/utils'
 import { ChartsGrid } from './ProjectCharts'
 
 interface ProjectDetailProps {
   project: Project
   contactEmail?: string
+  linkedinUrl?: string
   hideBack?: boolean
 }
 
@@ -252,7 +254,7 @@ function SectionHeading({ icon, label, accent }: { icon: React.ReactNode; label:
   )
 }
 
-export function ProjectDetail({ project, contactEmail, hideBack }: ProjectDetailProps) {
+export function ProjectDetail({ project, contactEmail, linkedinUrl, hideBack }: ProjectDetailProps) {
   const narrative = getProjectNarrative(project)
   const sn = project.structured_narrative
   const { accent, accentAlt, variant } = useTheme(project)
@@ -270,8 +272,10 @@ export function ProjectDetail({ project, contactEmail, hideBack }: ProjectDetail
   const callouts = sn?.callouts ?? []
   const pipelineSteps = sn?.pipelineSteps ?? []
   const demoVideo = sn?.demoVideo
-  const embedUrl = sn?.embedUrl
-  const demoUrl = sn?.demoUrl ?? project.demo_url
+  const embedUrl = sn?.embedUrl ? normalizeExternalUrl(sn.embedUrl) : undefined
+  const demoUrl = normalizeExternalUrl(sn?.demoUrl ?? project.demo_url)
+  const githubUrl = normalizeExternalUrl(project.github_url)
+  const resolvedLinkedinUrl = normalizeExternalUrl(linkedinUrl) || 'https://www.linkedin.com/in/prajwal-parajuli'
   const hasStructured = !!sn
   const [showEmbed, setShowEmbed] = useState(false)
 
@@ -296,9 +300,9 @@ export function ProjectDetail({ project, contactEmail, hideBack }: ProjectDetail
               </Link>
             </Button>
             <div className="flex items-center gap-2">
-              {project.github_url && (
+              {githubUrl && (
                 <Button asChild variant="outline" size="sm" className="rounded-full">
-                  <a href={project.github_url} target="_blank" rel="noreferrer">
+                  <a href={githubUrl} target="_blank" rel="noreferrer">
                     <Github className="mr-1.5 h-3.5 w-3.5" />
                     Code
                   </a>
@@ -637,7 +641,7 @@ export function ProjectDetail({ project, contactEmail, hideBack }: ProjectDetail
               </Button>
             )}
             <Button asChild variant="outline" size="sm" className="rounded-full">
-              <a href="https://www.linkedin.com/in/prajwal-parajuli" target="_blank" rel="noreferrer">
+              <a href={resolvedLinkedinUrl} target="_blank" rel="noreferrer">
                 <Linkedin className="mr-1.5 h-3.5 w-3.5" />
                 LinkedIn
               </a>

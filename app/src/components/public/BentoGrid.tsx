@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Project } from '@/types'
 import { getProjectNarrative } from '@/lib/publicPortfolio'
+import { normalizeExternalUrl } from '@/lib/utils'
 
 /** Clean up project titles that look like slugs (e.g. "My-Project-Name" → "My Project Name") */
 function cleanTitle(title: string): string {
@@ -90,7 +91,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
           {project.demo_url && (
             <Button asChild variant="outline" className="rounded-full">
-              <a href={project.demo_url} target="_blank" rel="noreferrer">
+              <a href={normalizeExternalUrl(project.demo_url)} target="_blank" rel="noreferrer">
                 <ExternalLink className="mr-2 h-4 w-4" />
                 Live demo
               </a>
@@ -99,7 +100,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
           {project.github_url && (
             <Button asChild variant="ghost" className="rounded-full">
-              <a href={project.github_url} target="_blank" rel="noreferrer">
+              <a href={normalizeExternalUrl(project.github_url)} target="_blank" rel="noreferrer">
                 <Github className="mr-2 h-4 w-4" />
                 Code
               </a>

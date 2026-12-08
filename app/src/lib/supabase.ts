@@ -5,6 +5,7 @@ import {
   PortfolioSettings,
   EducationEntry,
 } from '@/types'
+import { normalizeExternalUrl } from '@/lib/utils'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
@@ -306,10 +307,10 @@ export async function getSettings(): Promise<PortfolioSettings> {
     return {
       bio: settings.bio || getDefaultSettings().bio,
       contact_email: settings.contact_email || getDefaultSettings().contact_email,
-      resume_url: settings.resume_url || '',
-      linkedin_url: settings.linkedin_url || '',
-      github_url: settings.github_url || '',
-      twitter_url: settings.twitter_url || '',
+      resume_url: normalizeExternalUrl(settings.resume_url),
+      linkedin_url: normalizeExternalUrl(settings.linkedin_url),
+      github_url: normalizeExternalUrl(settings.github_url),
+      twitter_url: normalizeExternalUrl(settings.twitter_url),
       site_title: settings.site_title || getDefaultSettings().site_title,
       site_description: settings.site_description || getDefaultSettings().site_description,
       now_line: settings.now_line ?? getDefaultSettings().now_line,
@@ -425,7 +426,12 @@ function parseEducation(value: string | undefined): EducationEntry[] {
   try {
     const arr = JSON.parse(value) as unknown
     return Array.isArray(arr)
-      ? arr.filter((e): e is EducationEntry => Boolean(e) && typeof e === 'object' && 'title' in e && 'issuer' in e && 'date' in e)
+      ? arr
+          .filter((e): e is EducationEntry => Boolean(e) && typeof e === 'object' && 'title' in e && 'issuer' in e && 'date' in e)
+          .map((e) => ({
+            ...e,
+            url: e.url ? normalizeExternalUrl(e.url) : undefined,
+          }))
       : []
   } catch {
     return []

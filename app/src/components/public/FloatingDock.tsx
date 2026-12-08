@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { PortfolioSettings } from '@/types'
 import { Home, FolderKanban, FileText, Mail, Github, Linkedin, Twitter } from 'lucide-react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { cn } from '@/lib/utils'
+import { cn, normalizeExternalUrl } from '@/lib/utils'
 
 interface FloatingDockProps {
   settings: PortfolioSettings
@@ -107,17 +107,22 @@ export function FloatingDock({ settings }: FloatingDockProps) {
   const location = useLocation()
   const isHome = location.pathname === '/'
 
+  const resumeUrl = normalizeExternalUrl(settings.resume_url)
+  const githubUrl = normalizeExternalUrl(settings.github_url)
+  const linkedinUrl = normalizeExternalUrl(settings.linkedin_url)
+  const twitterUrl = normalizeExternalUrl(settings.twitter_url)
+
   const mainItems: DockItemProps[] = [
     { icon: Home, label: 'Home', href: '/', isActive: isHome },
     { icon: FolderKanban, label: 'Projects', href: '/#projects', isHashLink: true, isActive: isHome },
-    { icon: FileText, label: 'Resume', href: settings.resume_url || '#', isExternal: !!settings.resume_url },
+    { icon: FileText, label: 'Resume', href: resumeUrl || '/resume', isExternal: !!resumeUrl },
     { icon: Mail, label: 'Contact', href: `mailto:${settings.contact_email}` },
   ]
 
   const socialItems: DockItemProps[] = [
-    ...(settings.github_url ? [{ icon: Github, label: 'GitHub', href: settings.github_url, isExternal: true }] : []),
-    ...(settings.linkedin_url ? [{ icon: Linkedin, label: 'LinkedIn', href: settings.linkedin_url, isExternal: true }] : []),
-    ...(settings.twitter_url ? [{ icon: Twitter, label: 'Twitter', href: settings.twitter_url, isExternal: true }] : []),
+    ...(githubUrl ? [{ icon: Github, label: 'GitHub', href: githubUrl, isExternal: true }] : []),
+    ...(linkedinUrl ? [{ icon: Linkedin, label: 'LinkedIn', href: linkedinUrl, isExternal: true }] : []),
+    ...(twitterUrl ? [{ icon: Twitter, label: 'Twitter', href: twitterUrl, isExternal: true }] : []),
   ]
 
   return (
