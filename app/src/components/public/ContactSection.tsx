@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { FileDown, Github, Linkedin, Mail } from 'lucide-react'
+import { FileDown, Github, Linkedin, Mail, Twitter } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { PortfolioSettings } from '@/types'
@@ -12,6 +12,7 @@ interface ContactSectionProps {
 export function ContactSection({ settings }: ContactSectionProps) {
   const linkedinUrl = normalizeExternalUrl(settings.linkedin_url) || 'https://www.linkedin.com/in/prajwal-parajuli'
   const githubUrl = normalizeExternalUrl(settings.github_url) || 'https://github.com/Prajwalparajuli'
+  const twitterUrl = normalizeExternalUrl(settings.twitter_url)
 
   return (
     <section id="contact" className="px-4 py-24 sm:px-6 lg:px-8">
@@ -68,6 +69,15 @@ export function ContactSection({ settings }: ContactSectionProps) {
                   GitHub
                 </a>
               </Button>
+
+              {twitterUrl && (
+                <Button asChild variant="ghost" size="lg" className="rounded-full">
+                  <a href={twitterUrl} target="_blank" rel="noreferrer">
+                    <Twitter className="mr-2 h-4 w-4" />
+                    Twitter
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </motion.div>

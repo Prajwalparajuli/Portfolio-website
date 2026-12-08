@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import { PortfolioSettings, Project } from '@/types'
-import { ArrowRight, FileDown, Mail, MapPin, User, GraduationCap } from 'lucide-react'
+import { PortfolioSettings, Project, Skill } from '@/types'
+import { ArrowRight, FileDown, Mail, MapPin, Sparkles, User, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 
@@ -8,36 +8,48 @@ interface HeroSectionProps {
   settings: PortfolioSettings
   projectCount: number
   projects?: Project[]
+  skills?: Skill[]
 }
 
-/** Base skills always shown even with zero projects */
+const DEFAULT_BIO =
+  'I learn best by building. A new concept becomes a project, a project turns into a pipeline, and the good ones find their way to production — from ML research to recommendation engines and everything in between.'
+
+/** Fallback skills when the skills table is empty */
 const BASE_SKILLS = [
   'Python', 'SQL', 'R', 'PyTorch', 'Scikit-learn', 'Computer Vision', 'NLP',
   'Deep Learning', 'Data Pipelines', 'Recommendation Systems',
 ]
 
-/** Merge base skills with project tags, deduped case-insensitively, base first */
-function getHeroSkills(projects: Project[]): string[] {
-  const seen = new Set<string>()
-  const result: string[] = []
+type HeroSkill = {
+  name: string
+  color?: string
+}
 
-  // Add base skills first
-  for (const skill of BASE_SKILLS) {
-    const key = skill.toLowerCase()
-    if (!seen.has(key)) {
+/** Merge Admin skills (or fallback base skills) with project tags, deduped case-insensitively */
+function getHeroSkills(skills: Skill[], projects: Project[]): HeroSkill[] {
+  const seen = new Set<string>()
+  const result: HeroSkill[] = []
+
+  const primarySkills: HeroSkill[] =
+    skills.length > 0
+      ? skills.map((skill) => ({ name: skill.name.trim(), color: skill.color }))
+      : BASE_SKILLS.map((name) => ({ name }))
+
+  for (const skill of primarySkills) {
+    const key = skill.name.toLowerCase()
+    if (skill.name && !seen.has(key)) {
       seen.add(key)
       result.push(skill)
     }
   }
 
-  // Add project tags that aren't already in the base
   for (const project of projects) {
     for (const tag of project.tags) {
       const normalized = tag.trim()
       const key = normalized.toLowerCase()
       if (normalized && !seen.has(key)) {
         seen.add(key)
-        result.push(normalized)
+        result.push({ name: normalized })
       }
     }
   }
@@ -52,11 +64,10 @@ function cleanTitle(title: string): string {
   return title
 }
 
-export function HeroSection({ settings, projects = [] }: HeroSectionProps) {
-  const statusParts = [
-    settings.now_line?.trim() || 'Open to full-time Data & ML roles',
-    settings.location?.trim() ? `Based in ${settings.location.trim()}` : '',
-  ].filter(Boolean)
+export function HeroSection({ settings, projects = [], skills = [] }: HeroSectionProps) {
+  const nowLine = settings.now_line?.trim() || 'Open to full-time Data & ML roles'
+  const location = settings.location?.trim() || ''
+  const bio = settings.bio?.trim() || DEFAULT_BIO
 
   // Sort by updated_at desc (latest first), take top 3
   const featuredProjects = [...projects]
@@ -65,8 +76,8 @@ export function HeroSection({ settings, projects = [] }: HeroSectionProps) {
 
   const photoUrl = settings.photo_url
 
-  // Dynamic skills: base set + project tags
-  const heroSkills = getHeroSkills(projects)
+  // Dynamic skills: admin skills (or fallback) + project tags
+  const heroSkills = getHeroSkills(skills, projects)
 
   // Pull education from settings if available
   const topCredential = settings.education?.[0]
@@ -106,16 +117,20 @@ export function HeroSection({ settings, projects = [] }: HeroSectionProps) {
             <h1 className="mt-1 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               {settings.site_title || 'Prajwal Parajuli'}
             </h1>
-            {statusParts.length > 0 && (
-              <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                {statusParts.map((part) => (
-                  <span key={part} className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-accent" />
-                    {part}
-                  </span>
-                ))}
-              </div>
-            )}
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+              {nowLine && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-accent" />
+                  {nowLine}
+                </span>
+              )}
+              {location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-accent" />
+                  Based in {location}
+                </span>
+              )}
+            </div>
           </div>
         </motion.div>
 
@@ -129,9 +144,7 @@ export function HeroSection({ settings, projects = [] }: HeroSectionProps) {
           {/* Left: Copy + Tech + CTAs */}
           <div>
             <p className="max-w-2xl text-lg leading-7 text-foreground/85 sm:text-xl sm:leading-8">
-              I learn best by building. A new concept becomes a project, a project
-              turns into a pipeline, and the good ones find their way to production
-              — from ML research to recommendation engines and everything in between.
+              {bio}
             </p>
 
             {/* CTAs */}
@@ -158,14 +171,20 @@ export function HeroSection({ settings, projects = [] }: HeroSectionProps) {
               </Button>
             </div>
 
-            {/* Tech pills — dynamic from base + project tags */}
+            {/* Tech pills — dynamic from admin skills + project tags */}
             <div className="mt-6 flex flex-wrap gap-2">
               {heroSkills.map((tech) => (
                 <span
-                  key={tech}
-                  className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-muted-foreground"
+                  key={tech.name}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-muted-foreground"
                 >
-                  {tech}
+                  {tech.color && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: tech.color }}
+                    />
+                  )}
+                  {tech.name}
                 </span>
               ))}
             </div>
@@ -194,13 +213,8 @@ export function HeroSection({ settings, projects = [] }: HeroSectionProps) {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: 0.2 + i * 0.08 }}
                 >
-                  <a
-                    href="#work"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      const el = document.getElementById('work')
-                      if (el) el.scrollIntoView({ behavior: 'smooth' })
-                    }}
+                  <Link
+                    to={`/projects/${project.slug}`}
                     className="group flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-3 transition-all hover:border-white/15 hover:bg-white/[0.05]"
                   >
                     {project.cover_image ? (
@@ -223,7 +237,7 @@ export function HeroSection({ settings, projects = [] }: HeroSectionProps) {
                       )}
                     </div>
                     <ArrowRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-0.5 flex-shrink-0" />
-                  </a>
+                  </Link>
                 </motion.div>
               ))}
             </div>

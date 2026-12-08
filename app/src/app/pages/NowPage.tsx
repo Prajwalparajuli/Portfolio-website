@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext, Link } from 'react-router-dom'
 import { motion, type Variants } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Rocket, BookOpen, Brain, Code2, Calendar, MapPin, Sparkles, Coffee } from 'lucide-react'
@@ -26,7 +26,7 @@ interface NowEntry {
  * Build the /now entries dynamically from settings + projects.
  * Edit these directly when your focus changes — no DB needed.
  */
-function buildNowEntries(settings: PortfolioSettings, projects: Project[]): NowEntry[] {
+function buildNowEntries(settings: PortfolioSettings): NowEntry[] {
   const entries: NowEntry[] = []
 
   // 1. Primary focus — derived from now_line or hardcoded
@@ -48,25 +48,13 @@ function buildNowEntries(settings: PortfolioSettings, projects: Project[]): NowE
     category: 'Research',
     title: 'ADHD Diagnostic Classification from fMRI Data',
     description:
-      'Building a reproducible ML pipeline for the ADHD-200 dataset — comparing Random Forests, SVMs, and neural architectures across functional connectivity, fALFF, and combined feature representations. Focused on statistical rigor and honest reporting.',
-    link: undefined,
-    linkLabel: undefined,
+      'Completed a leakage-free IEEE-format ML benchmark on the 620-subject ADHD-200 dataset — comparing XGBoost, Random Forest, SVM, Decision Tree, and a TensorFlow DNN across 6 rs-fMRI and clinical feature configurations (XGBoost: 76.6% accuracy, 0.819 ROC-AUC).',
+    link: '/projects/comparing-machine-learning-algorithms-for-adhd-diagnosis',
+    linkLabel: 'View the research case study',
     accent: 'from-violet-500 to-purple-400',
   })
 
-  // 3. Career engine
-  entries.push({
-    icon: <Code2 className="h-5 w-5" />,
-    category: 'Side Project',
-    title: 'Career Cockpit — AI-Powered Job Search Engine',
-    description:
-      'An internal tool that auto-discovers job postings, scores them with semantic matching against my resume, generates ATS-tailored resumes, and tracks the full application lifecycle. Built with Supabase Edge Functions and Gemini.',
-    link: '/resume',
-    linkLabel: 'View my resume',
-    accent: 'from-emerald-500 to-green-400',
-  })
-
-  // 4. Learning
+  // 3. Learning
   entries.push({
     icon: <BookOpen className="h-5 w-5" />,
     category: 'Currently Learning',
@@ -134,19 +122,15 @@ export function NowPage() {
       .catch(() => setProjects([]))
   }, [])
 
-  const entries = useMemo(() => buildNowEntries(settings, projects), [settings, projects])
+  const entries = buildNowEntries(settings)
 
   // Last updated — set to today or whenever you last edited this
   const lastUpdated = new Date()
 
-  // Recently shipped projects (last 3 updated)
-  const recentProjects = useMemo(
-    () =>
-      [...projects]
-        .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
-        .slice(0, 4),
-    [projects]
-  )
+  // Recently shipped projects (last 4 updated)
+  const recentProjects = [...projects]
+    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
+    .slice(0, 4)
 
   return (
     <div>

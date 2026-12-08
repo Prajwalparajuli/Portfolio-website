@@ -6,6 +6,17 @@ import {
   EducationEntry,
 } from '@/types'
 import { normalizeExternalUrl } from '@/lib/utils'
+import { narrativeOverrides } from '@/lib/narrativeOverrides'
+
+function applyNarrativeOverride(project: Project): Project {
+  if (!project.structured_narrative && project.slug in narrativeOverrides) {
+    return {
+      ...project,
+      structured_narrative: narrativeOverrides[project.slug],
+    }
+  }
+  return project
+}
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
@@ -86,7 +97,7 @@ export async function getProjects(): Promise<Project[]> {
     return []
   }
 
-  return data || []
+  return (data || []).map(applyNarrativeOverride)
 }
 
 export async function getAllProjects(): Promise<Project[]> {
@@ -100,7 +111,7 @@ export async function getAllProjects(): Promise<Project[]> {
     return []
   }
 
-  return data || []
+  return (data || []).map(applyNarrativeOverride)
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
@@ -116,7 +127,7 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     return null
   }
 
-  return data
+  return data ? applyNarrativeOverride(data) : null
 }
 
 /** Columns that always exist on projects (safe for insert/update without migration). */

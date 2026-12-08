@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail } from 'lucide-react'
+import { Github, Linkedin, Mail, Twitter } from 'lucide-react'
 import { PortfolioSettings } from '@/types'
 import { normalizeExternalUrl } from '@/lib/utils'
 
@@ -9,10 +9,12 @@ interface FooterProps {
 
 export function Footer({ settings }: FooterProps) {
   const year = new Date().getFullYear()
+  const twitterUrl = normalizeExternalUrl(settings.twitter_url)
   const links = [
     { url: `mailto:${settings.contact_email}`, icon: Mail, label: 'Email' },
     { url: normalizeExternalUrl(settings.linkedin_url) || 'https://www.linkedin.com/in/prajwal-parajuli', icon: Linkedin, label: 'LinkedIn' },
     { url: normalizeExternalUrl(settings.github_url) || 'https://github.com/Prajwalparajuli', icon: Github, label: 'GitHub' },
+    ...(twitterUrl ? [{ url: twitterUrl, icon: Twitter, label: 'Twitter' }] : []),
   ].filter((s) => s.url)
 
   return (
@@ -25,7 +27,7 @@ export function Footer({ settings }: FooterProps) {
         className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <p className="text-sm text-muted-foreground">
-          © {year} Prajwal Parajuli
+          © {year} {settings.site_title || 'Prajwal Parajuli'}
         </p>
 
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
